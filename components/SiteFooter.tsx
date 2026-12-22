@@ -6,7 +6,6 @@ const CONTACTS = [
   { href: "https://github.com/NoMoreViolence", label: "GitHub" },
 ];
 
-/** The back cover's small print, on the same ledger tracks as every row. */
 export default function SiteFooter({
   firstYear,
   lastYear,
@@ -15,25 +14,24 @@ export default function SiteFooter({
   lastYear?: number;
 }) {
   return (
-    <footer className="ledger-grid mt-24 items-baseline border-t-4 border-double border-ink pt-5 pb-12">
-      <span className="area-no text-sm text-ink-soft">문의</span>
-      <ul className="area-body flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {CONTACTS.map((contact) => (
-          <li key={contact.href}>
-            <Link
-              href={contact.href}
-              className="text-ink underline decoration-rule decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
-            >
-              {contact.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {firstYear && lastYear && (
-        <p className="area-tail font-ledger text-xs text-ink-soft">
-          NoMoreViolence {firstYear}—{lastYear}
+    <footer className="page-frame mt-24 pb-14 md:mt-32">
+      <div className="page-grid gap-y-4 border-t border-rule pt-8 text-sm">
+        <p className="text-ink-soft">
+          {firstYear && lastYear && `${firstYear}–${lastYear}`}
         </p>
-      )}
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {CONTACTS.map((contact) => (
+            <li key={contact.href}>
+              <Link
+                href={contact.href}
+                className="font-semibold underline decoration-rule decoration-2 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
+              >
+                {contact.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }

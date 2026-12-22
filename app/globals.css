@@ -1,74 +1,141 @@
 @import "tailwindcss";
 
 /*
- * 통장 장부 (passbook ledger).
- * Light = the inside sheet: security-tinted paper, machine-printed ink.
- * Dark  = the cover: deep green vinyl, foil and pale ink.
- * Every colour utility reads these variables, so the dark block below only
- * swaps values; components never branch on the scheme.
+ * 일력 (tear-off day calendar).
+ * The newest sheet is always on top. Every post carries its day as a big
+ * numeral and takes the colour of its month; everything else stays neutral
+ * so the text is what gets read.
  */
-@theme {
-  --color-sheet: #e4ece7;
-  --color-sheet-deep: #d6e2da;
-  --color-rule: #c3d3c9;
-  --color-ink: #1b2330;
-  --color-ink-soft: #505b66;
-  --color-ink-blue: #2b4c9b;
-  --color-seal: #b9322a;
-  --color-cover: #0f3b2e;
-  --color-cover-deep: #0a2c22;
-  --color-foil: #c9a95a;
-  --color-numeral: #0f3b2e;
 
-  --font-sans: var(--font-pretendard), system-ui, sans-serif;
-  --font-ledger: var(--font-galmuri), var(--font-pretendard), monospace;
-
-  --ease-print: cubic-bezier(0.23, 1, 0.32, 1);
-
-  --animate-print: ledger-print 240ms var(--ease-print) 120ms both;
-  --animate-print-fade: ledger-fade 200ms ease 120ms both;
-
-  @keyframes ledger-print {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
+/* Dark when the reader chose it, or when they chose nothing and the system is dark. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
   }
 
-  @keyframes ledger-fade {
-    from {
-      opacity: 0;
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
     }
   }
 }
 
+@theme {
+  --color-ground: #f7f7f9;
+  --color-tint: #ecedf1;
+  --color-rule: #dcdee5;
+  --color-ink: #191a1f;
+  --color-ink-soft: #5a5d68;
+  --color-on-field: #f7f7f9;
+
+  /* Replaced under [data-month]; the defaults cover pages that belong to no month. */
+  --color-month: var(--color-ink);
+  --color-month-field: var(--color-ink);
+  --color-month-faint: var(--color-rule);
+
+  --font-sans: var(--font-pretendard), system-ui, sans-serif;
+  --font-numeral: var(--font-archivo), var(--font-pretendard), sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Day numerals. The line box is cropped to the digits so edges line up with type. */
+  --text-day: 3.5rem;
+  --text-day--line-height: 0.74;
+  --text-leaf-sm: 9rem;
+  --text-leaf-sm--line-height: 0.74;
+  --text-leaf: 14rem;
+  --text-leaf--line-height: 0.74;
+
+  --leading-prose: 1.85;
+
+  /* 14rem of date, 2rem of gap, 40rem of text. */
+  --container-page: 56rem;
+}
+
 @layer base {
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-sheet: #0d271f;
-      --color-sheet-deep: #133429;
-      --color-rule: #244a3d;
-      --color-ink: #e5ece7;
-      --color-ink-soft: #a3b4aa;
-      --color-ink-blue: #a8bff1;
-      --color-seal: #f08a7e;
-      --color-cover: #071b15;
-      --color-cover-deep: #04120e;
-      --color-foil: #d6b867;
-      --color-numeral: #d6b867;
+  :root {
+    color-scheme: light;
+
+    @variant dark {
+      color-scheme: dark;
+      --color-ground: #15161a;
+      --color-tint: #1f2127;
+      --color-rule: #2f323b;
+      --color-ink: #e6e7eb;
+      --color-ink-soft: #a3a7b3;
+    }
+  }
+
+  /*
+   * One hue per month, picked from the season. Most months are a deep field with
+   * white type; blossom, sun and harvest months are bright with black type,
+   * because those hues turn to mud when darkened.
+   */
+  [data-month="1"] {
+    --month-hue: 235;
+  }
+  [data-month="2"] {
+    --month-hue: 295;
+  }
+  [data-month="3"] {
+    --month-hue: 98;
+  }
+  [data-month="4"] {
+    --month-hue: 5;
+  }
+  [data-month="5"] {
+    --month-hue: 150;
+  }
+  [data-month="6"] {
+    --month-hue: 178;
+  }
+  [data-month="7"] {
+    --month-hue: 222;
+  }
+  [data-month="8"] {
+    --month-hue: 60;
+  }
+  [data-month="9"] {
+    --month-hue: 84;
+  }
+  [data-month="10"] {
+    --month-hue: 45;
+  }
+  [data-month="11"] {
+    --month-hue: 30;
+  }
+  [data-month="12"] {
+    --month-hue: 264;
+  }
+
+  [data-month] {
+    --color-month: oklch(0.5 0.15 var(--month-hue));
+    --color-month-field: oklch(0.45 0.14 var(--month-hue));
+    --color-month-faint: oklch(0.9 0.035 var(--month-hue));
+    --color-on-field: #f7f7f9;
+
+    @variant dark {
+      --color-month: oklch(0.77 0.12 var(--month-hue));
+      --color-month-field: oklch(0.35 0.1 var(--month-hue));
+      --color-month-faint: oklch(0.32 0.04 var(--month-hue));
+    }
+  }
+
+  :is([data-month="3"], [data-month="4"], [data-month="8"], [data-month="9"]) {
+    --color-month-field: oklch(0.82 0.13 var(--month-hue));
+    --color-on-field: #191a1f;
+
+    @variant dark {
+      --color-month-field: oklch(0.7 0.11 var(--month-hue));
     }
   }
 
   html {
-    color-scheme: light dark;
-    scrollbar-color: var(--color-ink-soft) var(--color-sheet);
+    scrollbar-color: var(--color-ink-soft) var(--color-ground);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--color-sheet);
+    background-color: var(--color-ground);
     color: var(--color-ink);
     font-feature-settings: "ss06";
     /* Korean breaks between words, never inside one; long URLs may still wrap. */
@@ -77,143 +144,104 @@
   }
 
   ::selection {
-    background-color: var(--color-ink-blue);
-    color: var(--color-sheet);
+    background-color: var(--color-month);
+    color: var(--color-ground);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink-blue);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
 
-  input,
-  textarea {
-    caret-color: var(--color-ink-blue);
-  }
-
-  /* The ledger face is a bitmap font: keep its pixels hard and its digits fixed. */
-  .font-ledger {
-    -webkit-font-smoothing: none;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
+  button {
+    cursor: pointer;
   }
 }
 
-/* Fine security print. Frame only (spine, sheet heads), never behind prose. */
-@utility bg-guilloche {
-  background-color: var(--color-sheet);
-  background-image:
-    repeating-radial-gradient(
-      circle at 82% 40%,
-      transparent 0 9px,
-      color-mix(in oklab, var(--color-ink-blue) 9%, transparent) 9px 10px
-    ),
-    repeating-linear-gradient(
-      115deg,
-      transparent 0 13px,
-      color-mix(in oklab, var(--color-cover) 7%, transparent) 13px 14px
-    );
+/* Cancels the digits' side bearing, so a numeral starts exactly on the page edge. */
+@utility numeral-flush {
+  margin-left: -0.03em;
+}
+@utility numeral-flush-one {
+  margin-left: -0.05em;
 }
 
-@utility bg-guilloche-cover {
-  background-color: var(--color-cover);
-  background-image:
-    repeating-linear-gradient(
-      65deg,
-      transparent 0 7px,
-      color-mix(in oklab, var(--color-foil) 10%, transparent) 7px 8px
-    ),
-    repeating-linear-gradient(
-      -65deg,
-      transparent 0 7px,
-      color-mix(in oklab, var(--color-foil) 6%, transparent) 7px 8px
-    );
+/* The perforation a sheet is torn along: a row of half holes on the bottom edge. */
+@utility tear-edge {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 0.3125rem;
+    background: radial-gradient(
+        circle at 50% 100%,
+        var(--color-ground) 4px,
+        transparent 4.5px
+      )
+      0 0 / 0.75rem 100% repeat-x;
+  }
 }
 
-/* A printed dotted rule, the way a passbook closes a block. */
-@utility rule-dotted {
-  height: 2px;
-  background-image: radial-gradient(
-    circle,
-    var(--color-ink-soft) 0.9px,
-    transparent 1.1px
-  );
-  background-size: 6px 2px;
-  background-repeat: repeat-x;
+/* The page's two edges. Everything on every page hangs from these. */
+@utility page-frame {
+  width: 100%;
+  max-width: calc(var(--container-page) + 3rem);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Date on the left, words on the right: one grid for the cover, the rows, the post, the footer. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (width >= 48rem) {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
 }
 
 /*
- * One ledger grid rules every surface: list rows, the running head on a
- * post, the footer. Narrow screens stack the row; wide screens give each
- * printed column its own track.
+ * The post's day follows the reader down the margin and fills with the
+ * month's colour as they read. Scroll-driven CSS only; where it is not
+ * supported the marker is simply absent.
  */
-@utility ledger-grid {
-  display: grid;
-  column-gap: 1rem;
-  row-gap: 0.375rem;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    "no date cum"
-    "body body body"
-    "tags tags chars";
+@utility day-progress {
+  display: none;
 
-  @media (width >= 48rem) {
-    column-gap: 1.5rem;
-    grid-template-columns: 2.5rem 5rem minmax(0, 1fr) 9rem 4rem 5rem;
-    grid-template-areas: "no date body tags chars cum";
+  @supports (animation-timeline: scroll()) {
+    @media (width >= 48rem) {
+      display: block;
+      animation: day-appear linear both;
+      animation-timeline: scroll();
+      animation-range: 16rem 28rem;
+    }
   }
 }
 
-@utility area-no {
-  grid-area: no;
-}
-@utility area-date {
-  grid-area: date;
-}
-@utility area-body {
-  grid-area: body;
-}
-@utility area-tags {
-  grid-area: tags;
-}
-@utility area-chars {
-  grid-area: chars;
-}
-@utility area-cum {
-  grid-area: cum;
+@utility day-progress-fill {
+  animation: day-fill linear both;
+  animation-timeline: scroll();
 }
 
-@utility writing-vertical {
-  writing-mode: vertical-rl;
-}
-
-@utility area-tail {
-  grid-area: tags;
-
-  @media (width >= 48rem) {
-    grid-column: tags-start / cum-end;
-    text-align: right;
+@keyframes day-appear {
+  from {
+    opacity: 0;
   }
 }
 
-@utility spine-grid {
-  @media (width >= 64rem) {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
+@keyframes day-fill {
+  from {
+    clip-path: inset(100% 0 0 0);
   }
-}
-
-/* A sheet's article column sits on the ledger's 적요 track and runs to the edge. */
-@utility ledger-column {
-  grid-column: 1 / -1;
-
-  @media (width >= 48rem) {
-    grid-column: 3 / -1;
+  to {
+    clip-path: inset(0);
   }
-}
-
-/* The newest row: double strike, the way a dot-matrix head prints bold. */
-@utility overprint {
-  text-shadow: 1px 0 0 currentColor;
 }

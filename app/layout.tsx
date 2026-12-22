@@ -1,12 +1,10 @@
 import "./globals.css";
 
-import Masthead from "@/components/Masthead";
 import SiteFooter from "@/components/SiteFooter";
-import Spine from "@/components/Spine";
-import { getLedger } from "@/lib/posts";
-import type { Metadata, Viewport } from "next";
+import { getPosts } from "@/lib/posts";
+import { THEME_SCRIPT } from "@/lib/theme";
+import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Suspense } from "react";
 
 const pretendard = localFont({
   src: "../public/_fonts/PretendardVariable.woff2",
@@ -15,12 +13,12 @@ const pretendard = localFont({
   variable: "--font-pretendard",
 });
 
-/* Dot-matrix printer face; subset, see scripts/subset-dot-font.sh. */
-const galmuri = localFont({
-  src: "../public/_fonts/GalmuriMono11-ledger.woff2",
+/* Archivo Condensed Black, digits only: the day numerals. */
+const archivo = localFont({
+  src: "../public/_fonts/ArchivoCondensed-digits.woff2",
   display: "swap",
-  weight: "400",
-  variable: "--font-galmuri",
+  weight: "900",
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
@@ -28,41 +26,25 @@ export const metadata: Metadata = {
   description: "A personal blog by Jihoon LEE",
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e4ece7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d271f" },
-  ],
-};
-
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { entries } = await getLedger();
-  const first = entries.at(0);
-  const last = entries.at(-1);
+  const posts = await getPosts();
 
   return (
-    <html lang="ko" className={`${pretendard.variable} ${galmuri.variable}`}>
-      <body className="font-sans antialiased">
-        <div className="min-h-dvh spine-grid">
-          <Spine since={first?.year ?? new Date().getFullYear()} />
-          <div className="flex min-h-dvh min-w-0 flex-col">
-            <div className="bg-guilloche">
-              <div className="mx-auto w-full max-w-5xl px-5 pt-6 sm:px-10 sm:pt-8 lg:px-16 lg:pt-12">
-                <Masthead openedIso={first?.iso} />
-              </div>
-            </div>
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 sm:px-10 lg:px-16">
-              <Suspense>
-                <main className="flex-1">{children}</main>
-              </Suspense>
-              <SiteFooter firstYear={first?.year} lastYear={last?.year} />
-            </div>
-          </div>
-        </div>
+    <html
+      lang="ko"
+      className={`${pretendard.variable} ${archivo.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-dvh flex-col font-sans antialiased">
+        <div className="flex-1">{children}</div>
+        <SiteFooter firstYear={posts.at(-1)?.year} lastYear={posts[0]?.year} />
       </body>
     </html>
   );

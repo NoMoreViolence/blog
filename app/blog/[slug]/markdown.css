@@ -1,12 +1,11 @@
 @reference "../../globals.css";
 
 /*
- * The reading column. The ledger world stays in the frame; in here it is
- * Pretendard on a quiet ground, with the world showing only in how breaks,
- * quotes and code are set.
+ * The reading column. Nothing happens behind or beside the words; the month's
+ * colour shows only in links, quotes and section breaks.
  */
 .markdown {
-  @apply text-lg leading-8 text-pretty;
+  @apply text-lg leading-prose text-pretty;
 }
 
 .markdown > * + * {
@@ -14,7 +13,7 @@
 }
 
 .markdown h2 {
-  @apply mt-16 text-3xl font-bold tracking-tight text-balance;
+  @apply mt-16 text-3xl font-extrabold tracking-tight text-balance;
 }
 
 .markdown h3 {
@@ -36,33 +35,19 @@
 }
 
 .markdown a {
-  @apply text-ink-blue underline decoration-1 underline-offset-4 transition-colors duration-150;
-  text-decoration-color: color-mix(in oklab, var(--color-ink-blue) 45%, transparent);
+  @apply font-semibold text-month underline decoration-month-faint decoration-2 underline-offset-4 transition-colors duration-150;
 }
 
 .markdown a:hover {
-  @apply decoration-ink-blue;
+  @apply decoration-month;
 }
 
-/* A section break is a printed dotted line across the measure. */
 .markdown hr {
-  @apply rule-dotted my-14 border-0;
+  @apply my-14 h-1 w-10 border-0 bg-month;
 }
 
 .markdown blockquote {
-  @apply relative pl-6 text-ink-soft;
-}
-
-.markdown blockquote::before {
-  @apply absolute inset-y-1 left-0 w-0.5;
-  content: "";
-  background-image: radial-gradient(
-    circle,
-    var(--color-ink-soft) 0.9px,
-    transparent 1.1px
-  );
-  background-size: 2px 6px;
-  background-repeat: repeat-y;
+  @apply border-l-2 border-month pl-6 text-ink-soft;
 }
 
 .markdown blockquote > * + * {
@@ -87,7 +72,7 @@
 }
 
 .markdown li::marker {
-  @apply text-ink-soft;
+  @apply text-month;
 }
 
 .markdown img {
@@ -95,14 +80,11 @@
 }
 
 .markdown :not(pre) > code {
-  @apply bg-sheet-deep px-1.5 py-0.5 text-base;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  @apply bg-tint px-1.5 py-0.5 font-code text-base;
 }
 
-/* Code reads like a printed slip: a deeper tint, the same rules as the ledger. */
 .markdown pre {
-  @apply -mx-5 overflow-x-auto border-y border-rule bg-sheet-deep px-5 py-4 text-sm leading-6 sm:mx-0 sm:border;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  @apply -mx-6 overflow-x-auto bg-tint px-6 py-5 font-code text-sm leading-6 md:mx-0;
 }
 
 .markdown pre [data-line] {
@@ -110,15 +92,13 @@
 }
 
 .markdown pre [data-highlighted-line] {
-  @apply bg-rule;
+  @apply bg-month-faint;
 }
 
 .markdown [data-rehype-pretty-code-figure] code span {
   color: var(--shiki-light);
-}
 
-@media (prefers-color-scheme: dark) {
-  .markdown [data-rehype-pretty-code-figure] code span {
+  @variant dark {
     color: var(--shiki-dark);
   }
 }
