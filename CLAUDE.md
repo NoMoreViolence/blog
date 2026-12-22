@@ -8,36 +8,38 @@ Jihoon LEE's personal blog. Built with Next.js 16 App Router.
 - **Language**: TypeScript 7 (strict mode)
 - **Styling**: Tailwind CSS 4
 - **Package Manager**: pnpm (10.34.9)
-- **Fonts**: Pretendard (reading/headings), GalmuriMono11 subset (ledger dot-print face, `scripts/subset-dot-font.sh`)
+- **Fonts**: Pretendard (all text), Archivo Condensed Black digits-only subset (day numerals)
 
 ## Project Structure
 
 ```text
 app/                      # Next.js App Router pages
-├── layout.tsx            # Root layout: spine, masthead, footer
-├── globals.css           # @theme tokens (light sheet / dark cover), ledger utilities
-├── page.tsx              # Home (intro + recent ledger rows)
+├── layout.tsx            # Root layout: fonts, theme script, footer
+├── globals.css           # @theme tokens, month colours, dark variant, page grid
+├── page.tsx              # Home (newest post, intro, earlier posts)
 ├── not-found.tsx         # 404
 ├── error.tsx             # Error boundary
 └── blog/
-    ├── page.tsx          # Ledger (post list by year)
-    ├── Ledger.tsx        # Client: tag filter + since-last-visit bookmark
+    ├── page.tsx          # All posts
+    ├── PostList.tsx      # Tag filter + posts by year, newest first
+    ├── FilteredPostList.tsx  # Client: reads ?tag=
     └── [slug]/           # Individual post
         ├── page.tsx
-        ├── markdown.css  # Reading column styles
-        └── PostTag.tsx
+        └── markdown.css  # Reading column styles
 
 components/               # Shared components
-├── Masthead.tsx, MastheadNav.tsx, Spine.tsx, SiteFooter.tsx
-├── Seal.tsx, DotNumerals.tsx, HomeLink.tsx, Link.tsx
-└── ledger/               # LedgerRow, LedgerParts (head, gap row, sheet head), Bookmark
+├── PageHead.tsx          # Header; becomes the month's colour field on home and posts
+├── PostDate.tsx, DayNumeral.tsx, PostRow.tsx
+├── ThemeToggle.tsx, Icons.tsx
+└── SiteFooter.tsx, Link.tsx
 
 lib/
-├── posts.ts              # Post loading + ledger data (numbering, char counts, gaps)
-└── format.ts             # Ledger number/date formatting
+├── posts.ts              # Post loading, newest first
+├── theme.ts              # Light/dark choice: storage key + pre-paint script
+└── format.ts             # Date formatting
 
 public/                   # Static files and blog posts (MDX)
-├── _fonts/               # Local font files (+ OFL license for Galmuri)
+├── _fonts/               # Local font files (+ OFL license for Archivo)
 └── [slug]/index.mdx      # Each blog post (folders without index.mdx are ignored)
 ```
 
