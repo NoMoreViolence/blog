@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project rules
+
+Read [`CLAUDE.md`](CLAUDE.md) in this folder before working. It is the source of truth for structure, styling, commits, and writing posts, for every agent (Claude Code, Codex, Antigravity).

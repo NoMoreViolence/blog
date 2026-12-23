@@ -76,7 +76,7 @@ When you need a new value, add it to `@theme` first, then use the token. See `ap
 
 ## Workflow
 
-- Do not run `pnpm build` or `pnpm dev` after code changes — the user will verify
+- Verify code changes yourself: run `pnpm build`, `pnpm lint`, `pnpm ts-check`, and check the page in a browser. Reuse the dev server the user already runs; otherwise start one on a free port and stop only the one you started
 
 ## Writing Blog Posts
 
